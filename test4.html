@@ -1,0 +1,2522 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QIS Virtual School</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, Arial, sans-serif;
+            background: linear-gradient(135deg, #f15912 0%, #C5C6C6 30%, #143069 100%);
+
+
+            min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            animation: titlePulse 2s infinite alternate;
+        }
+
+        @keyframes titlePulse {
+            0% {
+                transform: scale(1);
+            }
+
+            100% {
+                transform: scale(1.02);
+            }
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+            border: none;
+            border-radius: 30px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-btn:hover::before {
+            left: 100%;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(45deg, #4ECDC4, #44A08D);
+            transform: scale(1.05);
+        }
+
+        .section {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section.active {
+            display: block;
+
+        }
+
+        /* World Map Styles */
+        #worldMap {
+            height: 70vh;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .world-controls {
+            position: absolute;
+            top: 248px;
+            left: 20px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            max-width: 300px;
+        }
+
+        .world-info {
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .team-selector {
+            margin-bottom: 15px;
+        }
+
+        .team-selector select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+        }
+
+        .coin-display {
+            background: linear-gradient(45deg, #FFD700, #FFA000);
+            color: white;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .purchase-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #4ECDC4;
+            display: none;
+        }
+
+        .purchase-info.show {
+            display: block;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .buy-button {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .buy-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .buy-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .owned-countries {
+            margin-top: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .owned-country {
+            background: rgba(76, 175, 80, 0.1);
+            padding: 8px;
+            margin: 5px 0;
+            border-radius: 5px;
+            font-size: 12px;
+            border-left: 3px solid #4CAF50;
+        }
+
+        .world-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 10px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* Home Page Styles */
+        .home-content {
+            text-align: center;
+            padding: 40px 20px;
+
+        }
+
+        .welcome-text {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 30px;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .teams-preview {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 40px 0;
+            flex-wrap: wrap;
+        }
+
+        .team-card {
+            background: linear-gradient(135deg, #FF9A9E, #FECFEF);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            min-width: 250px;
+            animation: bounceIn 0.8s ease-out;
+        }
+
+        @keyframes bounceIn {
+
+            0%,
+            20%,
+            53%,
+            80%,
+            100% {
+                transform: translateY(0);
+            }
+
+            40%,
+            43% {
+                transform: translateY(-15px);
+            }
+
+            70% {
+                transform: translateY(-7px);
+            }
+
+            90% {
+                transform: translateY(-3px);
+            }
+        }
+
+        /* Setup Page Styles */
+        .setup-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 30px;
+        }
+
+        .upload-area {
+            border: 3px dashed #ddd;
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(45deg, #f8f9ff, #fff);
+        }
+
+        .upload-area:hover {
+            border-color: #4ECDC4;
+            background: linear-gradient(45deg, #e8f4fd, #f0fff4);
+            transform: translateY(-2px);
+        }
+
+        .upload-area.has-image {
+            border-color: #4ECDC4;
+            background: linear-gradient(45deg, #f0fff4, #e8f8f5);
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 10px;
+            margin-top: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .puzzle-preview {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            max-width: 400px;
+            margin: 20px auto;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+        }
+
+        .puzzle-piece {
+            aspect-ratio: 1;
+            background-size: 400% 300%;
+            border: 3px solid #ddd;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .puzzle-piece.unlocked {
+            border-color: #4ECDC4;
+            box-shadow: 0 0 15px rgba(78, 205, 196, 0.7);
+            animation: pieceUnlock 0.5s ease-out;
+        }
+
+        @keyframes pieceUnlock {
+            0% {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Game Page Styles */
+        .teams-container {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            gap: 20px;
+        }
+
+        .team {
+            background: linear-gradient(135deg, #FF9A9E, #FECFEF);
+            padding: 25px;
+            border-radius: 20px;
+            min-width: 220px;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .team.active {
+            background: linear-gradient(135deg, #A8EDEA, #FED6E3);
+
+            transform: scale(1.05);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            animation: teamPulse 1s infinite alternate;
+        }
+
+        @keyframes teamPulse {
+            0% {
+                box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            }
+
+            100% {
+                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            }
+        }
+
+        .team::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #FFD700, #FFA500, #FFD700);
+            opacity: 0;
+        }
+
+        .team.active::before {
+            opacity: 1;
+            animation: goldShine 2s infinite;
+        }
+
+        @keyframes goldShine {
+
+            0%,
+            100% {
+                background-position: -100% 0;
+            }
+
+            50% {
+                background-position: 100% 0;
+            }
+        }
+
+        .team-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            border: 4px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .coins {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #FFD700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            margin: 10px 0;
+        }
+
+        .coin-animation {
+            position: absolute;
+            font-size: 2rem;
+            color: #FFD700;
+            animation: coinFly 1.5s ease-out forwards;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        @keyframes coinFly {
+            0% {
+                transform: scale(0) rotate(0deg);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.2) rotate(180deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(0.8) rotate(360deg) translateY(-100px);
+                opacity: 0;
+            }
+        }
+
+        .streak-display {
+            background: linear-gradient(45deg, #FFD700, #FFA000);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            margin: 10px 0;
+            font-weight: bold;
+            font-size: 0.9rem;
+            animation: streakPulse 0.5s ease-out;
+        }
+
+        @keyframes streakPulse {
+            0% {
+                transform: scale(0.8);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .question-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            margin: 30px 0;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .question-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: questionShimmer 3s infinite;
+        }
+
+        @keyframes questionShimmer {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .question-text {
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            text-align: center;
+            z-index: 1;
+            position: relative;
+        }
+
+        .question-image {
+            font-size: 4rem;
+            margin: 20px;
+            animation: imageFloat 2s ease-in-out infinite;
+            z-index: 1;
+        }
+
+        @keyframes imageFloat {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .timer {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .timer.warning {
+            background: rgba(255, 0, 0, 0.7);
+            animation: timerWarning 0.5s infinite alternate;
+        }
+
+        @keyframes timerWarning {
+            0% {
+                transform: scale(1);
+            }
+
+            100% {
+                transform: scale(1.05);
+            }
+        }
+
+        .answers {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            max-width: 600px;
+            width: 100%;
+            z-index: 1;
+            position: relative;
+        }
+
+        .answer-btn {
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .answer-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.3s ease;
+        }
+
+        .answer-btn:hover::before {
+            width: 100%;
+            height: 100%;
+        }
+
+        .answer-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .answer-btn.correct {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            border-color: #4CAF50;
+            animation: correctAnswer 0.6s ease-out;
+        }
+
+        .answer-btn.wrong {
+            background: linear-gradient(45deg, #F44336, #d32f2f);
+            border-color: #F44336;
+            animation: wrongAnswer 0.6s ease-out;
+        }
+
+        @keyframes correctAnswer {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes wrongAnswer {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-10px);
+            }
+
+            75% {
+                transform: translateX(10px);
+            }
+        }
+
+        /* Аниматсияи нави танга барои ҳаракат ба сӯи профили гурӯҳ */
+        .coin-journey {
+            position: fixed;
+            font-size: 1.5rem;
+            color: #FFD700;
+            animation: coinJourney 1.5s ease-out forwards;
+            pointer-events: none;
+            z-index: 2000;
+        }
+
+        @keyframes coinJourney {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: translate(var(--tx), var(--ty)) scale(1.2);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0.5);
+                opacity: 0;
+            }
+        }
+
+        /* City Page Styles */
+        .city-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .city-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .building {
+            background: linear-gradient(135deg, #FFE0B2, #FFCC02);
+            border: 3px solid #ddd;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .building::before {
+            content: '';
+            position: absolute;
+            top: -100%;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: top 0.5s;
+        }
+
+        .building:hover::before {
+            top: 100%;
+        }
+
+        .building:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .building.owned {
+            background: linear-gradient(135deg, #C8E6C9, #4CAF50);
+            border-color: #4CAF50;
+            animation: buildingPurchased 0.8s ease-out;
+        }
+
+        @keyframes buildingPurchased {
+            0% {
+                transform: scale(0.8) rotate(-5deg);
+            }
+
+            50% {
+                transform: scale(1.1) rotate(2deg);
+            }
+
+            100% {
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        .building.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+            filter: grayscale(50%);
+        }
+
+        .building-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            animation: iconBounce 2s infinite;
+        }
+
+        @keyframes iconBounce {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .building-info {
+            margin-top: 10px;
+        }
+
+        .building-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .building-cost {
+            color: #FF6B6B;
+            font-weight: bold;
+        }
+
+        .sparkle-effect {
+            position: absolute;
+            pointer-events: none;
+            font-size: 1.5rem;
+            animation: sparkle 1s ease-out forwards;
+        }
+
+        @keyframes sparkle {
+            0% {
+                transform: scale(0) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1.5) rotate(180deg);
+                opacity: 0;
+            }
+        }
+
+        /* Leaderboard Styles */
+        .leaderboard {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            margin: 15px 0;
+            background: linear-gradient(45deg, #f1f1f1, #e8e8e8);
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            animation: leaderboardSlide 0.5s ease-out;
+        }
+
+        @keyframes leaderboardSlide {
+            from {
+                transform: translateX(-30px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .leaderboard-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .rank {
+            font-size: 2rem;
+            margin-right: 25px;
+            animation: rankPulse 2s infinite;
+        }
+
+        @keyframes rankPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .team-info {
+            flex-grow: 1;
+        }
+
+        .team-stats {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn.danger {
+            background: linear-gradient(45deg, #FF6B6B, #d63384);
+        }
+
+        .input-group {
+            margin: 20px 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            border-color: #4ECDC4;
+            outline: none;
+        }
+
+        /* Particle Effects */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #FFD700;
+            animation: confettiFall 3s linear forwards;
+            pointer-events: none;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Sound indicator */
+        .sound-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+            z-index: 1000;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+
+            .setup-grid,
+            .answers {
+                grid-template-columns: 1fr;
+            }
+
+            .teams-container,
+            .world-conquest {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .city-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .conquest-countries {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .nav-btn {
+                padding: 12px 20px;
+                font-size: 1rem;
+            }
+
+            .question-text {
+                font-size: 1.2rem;
+            }
+
+            #worldMap {
+                height: 50vh;
+            }
+
+            .world-controls {
+                position: relative;
+                top: auto;
+                left: auto;
+                margin-bottom: 20px;
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sound-indicator" id="soundIndicator">🔊 Sound Effect</div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🎓 <span style="color: #EB6020; font-size: 60px;">Q</span><span
+                    style="color: #feffff; font-size: 60px;">I</span><span
+                    style="color: #1F3155; font-size: 60px;">S</span> Virtual School</h1>
+            <p>Complete Educational Game for Children</p>
+        </div>
+
+        <div class="nav-buttons">
+            <button class="nav-btn active" onclick="showSection('home')">🏠 Home</button>
+            <button class="nav-btn" onclick="showSection('setup')">⚙️ Setup</button>
+            <button class="nav-btn" onclick="showSection('game')">🎮 Play Game</button>
+            <button class="nav-btn" onclick="showSection('city')">🏙️ My City</button>
+            <button class="nav-btn" onclick="showSection('world')">🌍 My World</button>
+            <button class="nav-btn" onclick="showSection('leaderboard')">🏆 Leaderboard</button>
+        </div>
+
+        <!-- Home Section -->
+        <div id="home" class="section active">
+            <div class="home-content">
+                <div class="welcome-text">
+                    Welcome to <span style="color: #EB6020;">Q</span><span style="color: #C5C6C6;">I</span><span
+                        style="color: #1F3155;">S</span> Virtual School! 🌟
+                </div>
+                <p style="font-size: 1.2rem; color: #666; margin-bottom: 30px;">
+                    An interactive educational game where children learn math, logic, and English while building their
+                    virtual city and conquering the world!
+                </p>
+
+                <div class="teams-preview">
+                    <div class="team-card">
+                        <h3>🔴 Team Alpha</h3>
+                        <p>Ready for the challenge!</p>
+                        <div class="coins">🪙 0</div>
+                    </div>
+                    <div class="team-card">
+                        <h3>🔵 Team Beta</h3>
+                        <p>Let's build our empire!</p>
+                        <div class="coins">🪙 0</div>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn" onclick="showSection('setup')">🚀 Start Setup</button>
+                    <button class="btn" onclick="showSection('game')">▶️ Quick Play</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Setup Section -->
+        <div id="setup" class="section">
+            <h2>🛠️ Game Setup</h2>
+            <div class="setup-grid">
+                <div>
+                    <h3>🏙️ Select City Image</h3>
+                    <div class="upload-area" id="cityUpload" onclick="document.getElementById('cityFile').click()">
+                        <p>📸 Click to upload city image</p>
+                        <p>Will be divided into 12 puzzle pieces</p>
+                        <input type="file" id="cityFile" style="display: none" accept="image/*">
+                    </div>
+                    <div class="puzzle-preview" id="puzzlePreview"></div>
+                </div>
+
+                <div>
+                    <h3>👥 Team Setup</h3>
+                    <div class="input-group">
+                        <label>🔴 Team 1 Name:</label>
+                        <input type="text" id="team1Name" value="Team Alpha" placeholder="Enter team name">
+                    </div>
+                    <div class="upload-area" onclick="document.getElementById('team1File').click()">
+                        <p>📷 Upload Team 1 Profile Image</p>
+                        <input type="file" id="team1File" style="display: none" accept="image/*">
+                        <img id="team1Preview" class="preview-image" style="display: none">
+                    </div>
+
+                    <div class="input-group">
+                        <label>🔵 Team 2 Name:</label>
+                        <input type="text" id="team2Name" value="Team Beta" placeholder="Enter team name">
+                    </div>
+                    <div class="upload-area" onclick="document.getElementById('team2File').click()">
+                        <p>📷 Upload Team 2 Profile Image</p>
+                        <input type="file" id="team2File" style="display: none" accept="image/*">
+                        <img id="team2Preview" class="preview-image" style="display: none">
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="btn" onclick="startGame()">🎯 Start Game</button>
+                <button class="btn" onclick="resetGame()">🔄 Reset All</button>
+            </div>
+        </div>
+
+        <!-- Game Section -->
+        <div id="game" class="section">
+            <h2>🎮 Quiz Game</h2>
+
+            <div class="teams-container">
+                <div class="team" id="team1Display">
+                    <img id="team1Avatar" class="team-avatar" style="display: none;">
+                    <h3 id="team1NameDisplay">🔴 Team Alpha</h3>
+                    <div class="coins">🪙 <span id="team1Coins">0</span></div>
+                    <div class="streak-display" id="team1Streak" style="display: none;">
+                        🔥 Streak: <span>0</span>/5
+                    </div>
+                </div>
+                <div class="team" id="team2Display">
+                    <img id="team2Avatar" class="team-avatar" style="display: none;">
+                    <h3 id="team2NameDisplay">🔵 Team Beta</h3>
+                    <div class="coins">🪙 <span id="team2Coins">0</span></div>
+                    <div class="streak-display" id="team2Streak" style="display: none;">
+                        🔥 Streak: <span>0</span>/5
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card" id="questionCard">
+                <div class="timer" id="questionTimer" style="display: none;">⏰ 30</div>
+                <div class="question-text" id="questionText">Click "Next Question" to start the quiz! 🚀</div>
+                <div id="questionImage" class="question-image" style="display: none;"></div>
+                <div class="answers" id="answersContainer"></div>
+            </div>
+
+            <div class="controls">
+                <button class="btn" onclick="nextQuestion()">➡️ Next Question</button>
+                <button class="btn danger" onclick="penalizeTeam()" id="penalizeBtn" disabled>❌ Penalize (-5
+                    coins)</button>
+            </div>
+        </div>
+
+        <!-- City Section -->
+        <div id="city" class="section">
+            <h2>🏙️ My City - Build Your Virtual World</h2>
+
+            <div class="city-header">
+                <div class="teams-container">
+                    <div class="team">
+                        <h3 id="cityTeam1Name">🔴 Team Alpha</h3>
+                        <div class="coins">🪙 <span id="cityTeam1Coins">0</span></div>
+                    </div>
+                    <div class="team">
+                        <h3 id="cityTeam2Name">🔵 Team Beta</h3>
+                        <div class="coins">🪙 <span id="cityTeam2Coins">0</span></div>
+                    </div>
+                </div>
+
+                <div class="input-group" style="max-width: 200px;">
+                    <label>Select Team:</label>
+                    <select id="teamSelector" onchange="switchTeamView()">
+                        <option value="team1">Team Alpha</option>
+                        <option value="team2">Team Beta</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="city-grid" id="cityGrid"></div>
+        </div>
+
+        <!-- World Section -->
+        <div id="world" class="section">
+            <h2>🌍 My World - Conquer the Globe</h2>
+
+            <div class="world-controls">
+                <div class="world-info">
+                    <strong>🌟 Welcome to My World!</strong><br>
+                    Click on countries to see their prices and buy them with your coins!
+                </div>
+
+                <div class="team-selector">
+                    <label><strong>Select Team:</strong></label>
+                    <select id="worldTeamSelector" onchange="switchWorldTeam()">
+                        <option value="team1">Team Alpha</option>
+                        <option value="team2">Team Beta</option>
+                    </select>
+                </div>
+
+                <div class="coin-display" id="worldCoinDisplay">
+                    🪙 <span id="worldCoins">0</span> Coins
+                </div>
+
+                <div class="purchase-info" id="purchaseInfo">
+                    <div id="countryDetails"></div>
+                    <button class="buy-button" id="buyButton" onclick="buyCountry()" disabled>
+                        Buy Country
+                    </button>
+                </div>
+
+                <div class="owned-countries">
+                    <strong>🏆 Owned Countries:</strong>
+                    <div id="ownedList"></div>
+                </div>
+            </div>
+
+            <div id="worldMap"></div>
+
+            <div class="world-stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalCountries">0</div>
+                    <div class="stat-label">Countries Owned</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="totalSpent">0</div>
+                    <div class="stat-label">Coins Spent</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="worldDomination">0%</div>
+                    <div class="stat-label">World Domination</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leaderboard Section -->
+        <div id="leaderboard" class="section">
+            <h2>🏆 Leaderboard & Results</h2>
+            <div class="leaderboard" id="leaderboardContent"></div>
+
+            <div style="margin-top: 30px; text-align: center;">
+                <h3>🧩 Puzzle Progress</h3>
+                <div class="puzzle-preview" id="leaderboardPuzzle"></div>
+                <p>Unlocked: <span id="puzzleProgress">0/12</span> pieces</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Game state
+        let gameState = {
+            teams: {
+                team1: {
+                    name: 'Team Alpha',
+                    coins: 100,
+                    streak: 0,
+                    avatar: null,
+                    buildings: [],
+                    countries: [],
+                    totalSpent: 0
+                },
+                team2: {
+                    name: 'Team Beta',
+                    coins: 100,
+                    streak: 0,
+                    avatar: null,
+                    buildings: [],
+                    countries: [],
+                    totalSpent: 0
+                }
+            },
+            currentTeam: 'team1',
+            cityImage: null,
+            unlockedPieces: [],
+            currentQuestion: null,
+            questionAnswered: false,
+            usedQuestions: [],
+            questionTimer: null,
+            timeLeft: 30,
+            worldMap: null,
+            currentWorldTeam: 'team1',
+            selectedCountry: null,
+            countryPrices: new Map(),
+            totalCountries: 0,
+            geoLayer: null,
+            teamMarkers: [] // Add this for storing team avatar markers
+        };
+
+        // Enhanced question database - 30 questions per subject for 1st grade
+        const questions = {
+            math: [
+                { question: "What is 5 + 3?", answers: ["6", "7", "8", "9"], correct: 2 },
+                { question: "What is 12 - 4?", answers: ["6", "7", "8", "9"], correct: 2 },
+                { question: "What is 3 × 4?", answers: ["10", "11", "12", "13"], correct: 2 },
+                { question: "What is 15 ÷ 3?", answers: ["3", "4", "5", "6"], correct: 2 },
+                { question: "What is 7 + 6?", answers: ["12", "13", "14", "15"], correct: 1 },
+                { question: "What is 20 - 8?", answers: ["10", "11", "12", "13"], correct: 2 },
+                { question: "What is 9 + 5?", answers: ["13", "14", "15", "16"], correct: 1 },
+                { question: "What is 18 - 9?", answers: ["8", "9", "10", "11"], correct: 1 },
+                { question: "What is 6 × 2?", answers: ["10", "11", "12", "13"], correct: 2 },
+                { question: "What is 16 ÷ 4?", answers: ["3", "4", "5", "6"], correct: 1 },
+                { question: "What is 4 + 2?", answers: ["5", "6", "7", "8"], correct: 1 },
+                { question: "What is 10 - 3?", answers: ["6", "7", "8", "9"], correct: 1 },
+                { question: "What is 2 × 3?", answers: ["4", "5", "6", "7"], correct: 2 },
+                { question: "What is 8 ÷ 2?", answers: ["2", "3", "4", "5"], correct: 2 },
+                { question: "What is 6 + 4?", answers: ["8", "9", "10", "11"], correct: 2 },
+                { question: "What is 15 - 7?", answers: ["6", "7", "8", "9"], correct: 2 },
+                { question: "What is 3 + 8?", answers: ["9", "10", "11", "12"], correct: 2 },
+                { question: "What is 14 - 6?", answers: ["6", "7", "8", "9"], correct: 2 },
+                { question: "What is 5 × 2?", answers: ["8", "9", "10", "11"], correct: 2 },
+                { question: "What is 12 ÷ 3?", answers: ["2", "3", "4", "5"], correct: 2 },
+                { question: "What is 1 + 9?", answers: ["8", "9", "10", "11"], correct: 2 },
+                { question: "What is 13 - 5?", answers: ["6", "7", "8", "9"], correct: 2 },
+                { question: "What is 7 + 2?", answers: ["7", "8", "9", "10"], correct: 2 },
+                { question: "What is 11 - 4?", answers: ["5", "6", "7", "8"], correct: 2 },
+                { question: "What is 4 × 2?", answers: ["6", "7", "8", "9"], correct: 2 },
+                { question: "What is 10 ÷ 2?", answers: ["3", "4", "5", "6"], correct: 2 },
+                { question: "What is 8 + 1?", answers: ["7", "8", "9", "10"], correct: 2 },
+                { question: "What is 17 - 9?", answers: ["6", "7", "8", "9"], correct: 2 },
+                { question: "What is 2 + 6?", answers: ["6", "7", "8", "9"], correct: 2 },
+                { question: "What is 9 - 3?", answers: ["4", "5", "6", "7"], correct: 2 }
+            ],
+            english: [
+                { question: "Unscramble: T-A-C", image: "🐱", answers: ["DOG", "CAT", "BAT", "RAT"], correct: 1 },
+                { question: "Unscramble: G-O-D", image: "🐕", answers: ["CAT", "DOG", "PIG", "COW"], correct: 1 },
+                { question: "Unscramble: N-U-S", image: "☀️", answers: ["MOON", "SUN", "STAR", "SKY"], correct: 1 },
+                { question: "Unscramble: O-B-O-K", image: "📚", answers: ["BOOK", "LOOK", "TOOK", "COOK"], correct: 0 },
+                { question: "Unscramble: R-A-C", image: "🚗", answers: ["CAR", "BUS", "BIKE", "SHIP"], correct: 0 },
+                { question: "Unscramble: L-A-L-B", image: "⚽", answers: ["BALL", "WALL", "TALL", "CALL"], correct: 0 },
+                { question: "Unscramble: S-I-H-F", image: "🐟", answers: ["FISH", "DISH", "WISH", "CASH"], correct: 0 },
+                { question: "Unscramble: E-T-R-E", image: "🌳", answers: ["TREE", "FREE", "BEER", "DEER"], correct: 0 },
+                { question: "Unscramble: R-I-D-B", image: "🐦", answers: ["BIRD", "CARD", "HARD", "YARD"], correct: 0 },
+                { question: "Unscramble: O-U-S-E-H", image: "🏠", answers: ["HOUSE", "MOUSE", "LOOSE", "GOOSE"], correct: 0 },
+                { question: "Unscramble: T-A-H", image: "🎩", answers: ["HAT", "BAT", "CAT", "RAT"], correct: 0 },
+                { question: "Unscramble: E-Y-E", image: "👁️", answers: ["EYE", "BYE", "DYE", "PIE"], correct: 0 },
+                { question: "Unscramble: G-E-G", image: "🥚", answers: ["EGG", "BAG", "LEG", "PEG"], correct: 0 },
+                { question: "Unscramble: T-A-B", image: "🦇", answers: ["BAT", "CAT", "HAT", "RAT"], correct: 0 },
+                { question: "Unscramble: X-O-B", image: "📦", answers: ["BOX", "FOX", "TOY", "BAG"], correct: 0 },
+                { question: "Unscramble: P-U-C", image: "☕", answers: ["CUP", "PUP", "TIP", "CAP"], correct: 0 },
+                { question: "Unscramble: N-E-P", image: "✏️", answers: ["PEN", "TEN", "HEN", "MEN"], correct: 0 },
+                { question: "Unscramble: G-A-B", image: "👜", answers: ["BAG", "TAG", "RAG", "HAG"], correct: 0 },
+                { question: "Unscramble: T-O-P", image: "🔝", answers: ["TOP", "HOP", "POP", "MOP"], correct: 0 },
+                { question: "Unscramble: N-E-T", image: "🕸️", answers: ["NET", "PET", "WET", "SET"], correct: 0 },
+                { question: "Unscramble: R-A-T", image: "🐭", answers: ["RAT", "BAT", "CAT", "HAT"], correct: 0 },
+                { question: "Unscramble: M-A-P", image: "🗺️", answers: ["MAP", "CAP", "TAP", "LAP"], correct: 0 },
+                { question: "Unscramble: U-B-S", image: "🚌", answers: ["BUS", "CUP", "RUN", "SUN"], correct: 0 },
+                { question: "Unscramble: G-I-P", image: "🐷", answers: ["PIG", "BIG", "DIG", "FIG"], correct: 0 },
+                { question: "Unscramble: W-O-C", image: "🐄", answers: ["COW", "HOW", "BOW", "NOW"], correct: 0 },
+                { question: "Unscramble: D-E-B", image: "🛏️", answers: ["BED", "RED", "LED", "FED"], correct: 0 },
+                { question: "Unscramble: L-L-A-D", image: "🪀", answers: ["DOLL", "BALL", "TALL", "WALL"], correct: 0 },
+                { question: "Unscramble: R-O-D-O", image: "🚪", answers: ["DOOR", "ROOM", "BOOK", "LOOK"], correct: 0 },
+                { question: "Unscramble: E-B-E", image: "🐝", answers: ["BEE", "SEE", "TEE", "FEE"], correct: 0 },
+                { question: "Unscramble: T-O-A-B", image: "🛥️", answers: ["BOAT", "COAT", "GOAT", "MOAT"], correct: 0 }
+            ],
+            logic: [
+                { question: "Which comes next: 2, 4, 6, 8, ?", answers: ["9", "10", "11", "12"], correct: 1 },
+                { question: "If all cats are animals, and Fluffy is a cat, then Fluffy is:", answers: ["Dog", "Animal", "Bird", "Fish"], correct: 1 },
+                { question: "Which shape has 3 sides?", answers: ["Square", "Triangle", "Circle", "Rectangle"], correct: 1 },
+                { question: "What comes after Wednesday?", answers: ["Tuesday", "Thursday", "Friday", "Monday"], correct: 1 },
+                { question: "Which number is smallest?", answers: ["15", "8", "23", "11"], correct: 1 },
+                { question: "If you have 3 apples and eat 1, how many left?", answers: ["1", "2", "3", "4"], correct: 1 },
+                { question: "Which comes next: A, B, C, ?", answers: ["E", "D", "F", "G"], correct: 1 },
+                { question: "What has 4 wheels?", answers: ["Bike", "Car", "Train", "Boat"], correct: 1 },
+                { question: "Which is biggest?", answers: ["Mouse", "Cat", "Elephant", "Dog"], correct: 2 },
+                { question: "How many days in a week?", answers: ["5", "6", "7", "8"], correct: 2 },
+                { question: "Which comes next: 1, 3, 5, 7, ?", answers: ["8", "9", "10", "11"], correct: 1 },
+                { question: "What color do you get mixing red and blue?", answers: ["Green", "Purple", "Yellow", "Orange"], correct: 1 },
+                { question: "Which animal says 'moo'?", answers: ["Dog", "Cow", "Cat", "Pig"], correct: 1 },
+                { question: "How many fingers on one hand?", answers: ["4", "5", "6", "7"], correct: 1 },
+                { question: "Which comes before Friday?", answers: ["Saturday", "Thursday", "Monday", "Sunday"], correct: 1 },
+                { question: "What do bees make?", answers: ["Milk", "Honey", "Eggs", "Bread"], correct: 1 },
+                { question: "Which is used for writing?", answers: ["Spoon", "Pencil", "Cup", "Shoe"], correct: 1 },
+                { question: "How many legs does a spider have?", answers: ["6", "8", "4", "10"], correct: 1 },
+                { question: "Which comes next: 10, 20, 30, ?", answers: ["35", "40", "45", "50"], correct: 1 },
+                { question: "What do we use to see?", answers: ["Ears", "Eyes", "Nose", "Mouth"], correct: 1 },
+                { question: "Which season comes after winter?", answers: ["Summer", "Spring", "Fall", "Autumn"], correct: 1 },
+                { question: "How many sides does a square have?", answers: ["3", "4", "5", "6"], correct: 1 },
+                { question: "Which is the opposite of hot?", answers: ["Warm", "Cold", "Cool", "Mild"], correct: 1 },
+                { question: "What do fish live in?", answers: ["Trees", "Water", "Air", "Ground"], correct: 1 },
+                { question: "Which comes next: Monday, Tuesday, ?", answers: ["Thursday", "Wednesday", "Friday", "Saturday"], correct: 1 },
+                { question: "How many wheels does a bicycle have?", answers: ["1", "2", "3", "4"], correct: 1 },
+                { question: "Which is the tallest?", answers: ["Ant", "Tree", "Flower", "Grass"], correct: 1 },
+                { question: "What do we wear on our feet?", answers: ["Hat", "Shoes", "Gloves", "Scarf"], correct: 1 },
+                { question: "Which number comes after 9?", answers: ["8", "10", "11", "12"], correct: 1 },
+                { question: "What sound does a dog make?", answers: ["Meow", "Woof", "Moo", "Oink"], correct: 1 }
+            ]
+        };
+
+        const buildings = [
+            { name: "House", icon: "🏠", cost: 20, description: "A cozy home" },
+            { name: "School", icon: "🏫", cost: 50, description: "Learn and grow" },
+            { name: "Hospital", icon: "🏥", cost: 70, description: "Health center" },
+            { name: "Park", icon: "🏞️", cost: 30, description: "Green space" },
+            { name: "Shop", icon: "🏪", cost: 40, description: "Buy essentials" },
+            { name: "Library", icon: "📚", cost: 60, description: "Knowledge hub" },
+            { name: "Stadium", icon: "🏟️", cost: 100, description: "Sports arena" },
+            { name: "Museum", icon: "🏛️", cost: 80, description: "Art & history" },
+            { name: "Cafe", icon: "☕", cost: 35, description: "Coffee & snacks" },
+            { name: "Cinema", icon: "🎬", cost: 45, description: "Movie theater" },
+            { name: "Bank", icon: "🏦", cost: 90, description: "Money matters" },
+            { name: "Factory", icon: "🏭", cost: 85, description: "Production center" }
+        ];
+
+        function calculateCountryPrice(area) {
+            if (!area || area === 0) {
+                // Агар масоҳат маълум набошад, нархи тасодуфӣ, 70 то 120
+                return Math.floor(Math.random() * 50) + 70;
+            }
+
+            // Масоҳатро миллионӣ мекунем (масоҳат аллакай дар км²)
+            // Барои калон шудани нарх мефаҳмем, ки ба тарзи логарифмӣ нархро зиёд кунем
+            const adjustedArea = Math.min(area, 2000000); // маҳдудият ба 2,000,000 км² барои пешгирӣ аз рақамҳои аз ҳад калон
+
+            // Нархи базавӣ бо логарифм барои баландшавии табиӣ
+            const basePrice = 30 + Math.floor(Math.log10(adjustedArea + 1) * 30);
+
+            // Тағйири тасодуфӣ барои фарқ кардани нархҳо (+-15)
+            const variation = Math.floor(Math.random() * 31) - 15;
+
+            // Ҳадди ақал нарх 70 боқӣ мемонад
+            return Math.max(basePrice + variation, 70);
+        }
+
+        function sanitizeId(s) {
+            return String(s).replace(/[^a-zA-Z0-9_-]/g, '_');
+        }
+
+        // Функсия барои ҳисоб кардани масоҳат бо Turf.js (дар км²)
+        function getFeatureAreaSqKm(feature) {
+            const areaSqMeters = turf.area(feature);  // масоҳат дар метр мураббаъ
+            return areaSqMeters / 1e6;                 // ба км² табдил медиҳад
+        }
+
+        async function initWorldMap() {
+            if (gameState.worldMap) return;
+
+            try {
+                gameState.worldMap = L.map('worldMap', {
+                    paddingTopLeft: [250, 0],  // Ҷой барои сайдбар
+                    minZoom: 2,
+                    maxZoom: 6,
+                    zoomControl: true,
+                    maxBounds: [
+                        [-90, -180],  // Поён ва тарафи чапи харита
+                        [90, 180]     // Болои харита ва тарафи рост
+                    ],
+                    maxBoundsViscosity: 1.0   // Маҳдудият сахт
+                }).setView([20, 0], 2);
+
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors',
+                    noWrap: true   // Пешгирӣ аз такрори тасвир
+                }).addTo(gameState.worldMap);
+
+                const response = await fetch('https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json');
+                const geoData = await response.json();
+
+                gameState.totalCountries = geoData.features.length;
+
+                geoData.features.forEach(feature => {
+                    const countryId = sanitizeId(feature.properties.name || Math.random().toString());
+                    feature.id = countryId;
+
+                    // Ҳисоб кардани масоҳат ба таври динамикӣ
+                    const area = getFeatureAreaSqKm(feature);
+
+                    const price = calculateCountryPrice(area);
+                    gameState.countryPrices.set(countryId, price);
+                });
+
+                const geoLayer = L.geoJSON(geoData, {
+                    style: (feature) => getCountryStyle(feature),
+                    onEachFeature: (feature, layer) => {
+                        const countryId = feature.id;
+                        const countryName = feature.properties.name || 'Unknown';
+                        const price = gameState.countryPrices.get(countryId);
+
+                        layer.on({
+                            mouseover: () => {
+                                layer.setStyle({
+                                    weight: 3,
+                                    fillOpacity: 0.8
+                                });
+                            },
+                            mouseout: () => {
+                                geoLayer.resetStyle(layer);
+                            },
+                            click: () => {
+                                selectCountry(countryId, countryName, price);
+                            }
+                        });
+                    }
+                }).addTo(gameState.worldMap);
+
+                gameState.geoLayer = geoLayer;
+                updateWorldDisplay();
+                displayTeamAvatarsOnMap(); // Add this to show team avatars on the map
+
+            } catch (error) {
+                console.error('Error loading world map:', error);
+                document.getElementById('worldMap').innerHTML = `
+            <div style="display: flex; align-items: center; justify-content: center; height: 100%; background: #f0f0f0; border-radius: 15px;">
+                <div style="text-align: center; color: #666;">
+                    <h3>🗺️ World Map Loading...</h3>
+                    <p>Please wait while we load the world map data.</p>
+                </div>
+            </div>
+        `;
+            }
+        }
+
+        // Modified: Now checks both teams for ownership
+        function getCountryStyle(feature) {
+            const countryId = feature.id;
+
+            // Check if any team owns this country
+            const team1Owns = gameState.teams.team1.countries.includes(countryId);
+            const team2Owns = gameState.teams.team2.countries.includes(countryId);
+
+            if (team1Owns) {
+                return {
+                    fillColor: '#EB6020', // Team 1 color
+                    weight: 2,
+                    opacity: 1,
+                    color: 'white',
+                    fillOpacity: 0.8
+                };
+            } else if (team2Owns) {
+                return {
+                    fillColor: '#1F3155', // Team 2 color
+                    weight: 2,
+                    opacity: 1,
+                    color: 'white',
+                    fillOpacity: 0.8
+                };
+            } else {
+                return {
+                    fillColor: '#98FB98', // Available country color
+                    weight: 1,
+                    opacity: 1,
+                    color: '#333',
+                    fillOpacity: 0.3
+                };
+            }
+        }
+
+        // Modified: Now checks both teams for ownership
+        function selectCountry(countryId, countryName, price) {
+            gameState.selectedCountry = { id: countryId, name: countryName, price: price };
+
+            const currentTeam = gameState.teams[gameState.currentWorldTeam];
+            const team1Owns = gameState.teams.team1.countries.includes(countryId);
+            const team2Owns = gameState.teams.team2.countries.includes(countryId);
+            const isOwned = team1Owns || team2Owns;
+            const ownerTeam = team1Owns ? gameState.teams.team1 : team2Owns ? gameState.teams.team2 : null;
+            const canAfford = currentTeam.coins >= price;
+
+            const purchaseInfo = document.getElementById('purchaseInfo');
+            const countryDetails = document.getElementById('countryDetails');
+            const buyButton = document.getElementById('buyButton');
+
+            countryDetails.innerHTML = `
+        <strong>🌍 ${countryName}</strong><br>
+        💰 Price: ${price} coins<br>
+        ${isOwned ? '✅ Already owned by ' + ownerTeam.name : ''}
+    `;
+
+            if (isOwned) {
+                buyButton.textContent = 'Already Owned';
+                buyButton.disabled = true;
+            } else if (canAfford) {
+                buyButton.textContent = `Buy ${countryName} (${price} coins)`;
+                buyButton.disabled = false;
+            } else {
+                buyButton.textContent = `Not enough coins (need ${price})`;
+                buyButton.disabled = true;
+            }
+
+            purchaseInfo.classList.add('show');
+            playSound('select');
+        }
+
+        // Modified: Now checks if any team owns the country
+        function buyCountry() {
+            if (!gameState.selectedCountry) return;
+
+            const { id, name, price } = gameState.selectedCountry;
+            const currentTeam = gameState.teams[gameState.currentWorldTeam];
+
+            // Check if either team already owns this country
+            const team1Owns = gameState.teams.team1.countries.includes(id);
+            const team2Owns = gameState.teams.team2.countries.includes(id);
+            const isOwned = team1Owns || team2Owns;
+
+            if (currentTeam.coins >= price && !isOwned) {
+                currentTeam.coins -= price;
+                currentTeam.totalSpent += price;
+                currentTeam.countries.push(id);
+
+                if (gameState.geoLayer) {
+                    gameState.geoLayer.eachLayer(layer => {
+                        if (layer.feature.id === id) {
+                            layer.setStyle(getCountryStyle(layer.feature));
+                        }
+                    });
+                }
+
+                // Update team avatars on map
+                displayTeamAvatarsOnMap();
+
+                createCountryPurchaseEffect(name);
+                playSound('purchase');
+
+                updateWorldDisplay();
+                updateTeamDisplays();
+                updateCityView();
+
+                document.getElementById('purchaseInfo').classList.remove('show');
+
+                alert(`🎉 ${currentTeam.name} conquered ${name} for ${price} coins!`);
+            }
+        }
+
+        function createCountryPurchaseEffect(countryName) {
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.backgroundColor = ['#FFD700', '#FF6B6B', '#4ECDC4', '#45B7D1'][Math.floor(Math.random() * 4)];
+                    document.body.appendChild(confetti);
+
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 30);
+            }
+        }
+
+        // Modified: Don't update map styles when switching teams
+        function switchWorldTeam() {
+            gameState.currentWorldTeam = document.getElementById('worldTeamSelector').value;
+            updateWorldDisplay();
+
+            // Don't update map styles when switching teams
+            // The removed code was:
+            // gameState.geoLayer.eachLayer(layer => {
+            //     layer.setStyle(getCountryStyle(layer.feature));
+            // });
+
+            document.getElementById('purchaseInfo').classList.remove('show');
+        }
+
+        function updateWorldDisplay() {
+            const currentTeam = gameState.teams[gameState.currentWorldTeam];
+
+            const selector = document.getElementById('worldTeamSelector');
+            selector.innerHTML = `
+        <option value="team1" ${gameState.currentWorldTeam === 'team1' ? 'selected' : ''}>${gameState.teams.team1.name}</option>
+        <option value="team2" ${gameState.currentWorldTeam === 'team2' ? 'selected' : ''}>${gameState.teams.team2.name}</option>
+    `;
+
+            document.getElementById('worldCoins').textContent = currentTeam.coins;
+
+            const ownedList = document.getElementById('ownedList');
+            ownedList.innerHTML = '';
+
+            if (currentTeam.countries.length === 0) {
+                ownedList.innerHTML = '<div style="color: #999; font-style: italic;">No countries owned yet</div>';
+            } else {
+                currentTeam.countries.forEach(countryId => {
+                    let countryName = 'Unknown';
+                    if (gameState.geoLayer) {
+                        gameState.geoLayer.eachLayer(layer => {
+                            if (layer.feature.id === countryId) {
+                                countryName = layer.feature.properties.name || countryId;
+                            }
+                        });
+                    }
+
+                    const countryDiv = document.createElement('div');
+                    countryDiv.className = 'owned-country';
+                    countryDiv.textContent = countryName;
+                    ownedList.appendChild(countryDiv);
+                });
+            }
+
+            document.getElementById('totalCountries').textContent = currentTeam.countries.length;
+            document.getElementById('totalSpent').textContent = currentTeam.totalSpent;
+
+            const dominationPercentage = gameState.totalCountries > 0
+                ? Math.round((currentTeam.countries.length / gameState.totalCountries) * 100)
+                : 0;
+            document.getElementById('worldDomination').textContent = dominationPercentage + '%';
+        }
+
+        // New function to display team avatars on the map
+        function displayTeamAvatarsOnMap() {
+            // Clear existing markers if any
+            if (gameState.teamMarkers) {
+                gameState.teamMarkers.forEach(marker => marker.remove());
+            }
+            gameState.teamMarkers = [];
+
+            if (!gameState.worldMap || !gameState.geoLayer) return;
+
+            // Add team1 avatars
+            gameState.teams.team1.countries.forEach(countryId => {
+                gameState.geoLayer.eachLayer(layer => {
+                    if (layer.feature.id === countryId && gameState.teams.team1.avatar) {
+                        // Find center of country
+                        const bounds = layer.getBounds();
+                        const center = bounds.getCenter();
+
+                        // Create custom icon with team avatar
+                        const icon = L.divIcon({
+                            html: `<img src="${gameState.teams.team1.avatar}" class="team-avatar-marker">`,
+                            className: 'team-marker',
+                            iconSize: [40, 40]
+                        });
+
+                        // Add marker
+                        const marker = L.marker(center, { icon: icon }).addTo(gameState.worldMap);
+                        gameState.teamMarkers.push(marker);
+                    }
+                });
+            });
+
+            // Add team2 avatars
+            gameState.teams.team2.countries.forEach(countryId => {
+                gameState.geoLayer.eachLayer(layer => {
+                    if (layer.feature.id === countryId && gameState.teams.team2.avatar) {
+                        // Find center of country
+                        const bounds = layer.getBounds();
+                        const center = bounds.getCenter();
+
+                        // Create custom icon with team avatar
+                        const icon = L.divIcon({
+                            html: `<img src="${gameState.teams.team2.avatar}" class="team-avatar-marker">`,
+                            className: 'team-marker',
+                            iconSize: [30, 30]
+                        });
+
+                        // Add marker
+                        const marker = L.marker(center, { icon: icon }).addTo(gameState.worldMap);
+                        gameState.teamMarkers.push(marker);
+                    }
+                });
+            });
+        }
+
+        // Add CSS for team avatar markers
+        const style = document.createElement('style');
+        style.textContent = `
+.team-avatar-marker {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid white;
+    box-shadow: 0 0 5px rgba(0,0,0,0.5);
+}
+.team-marker {
+    background: transparent;
+    border: none;
+}
+`;
+        document.head.appendChild(style);
+
+        // Sound effects simulation
+        function playSound(type) {
+            const indicator = document.getElementById('soundIndicator');
+            const sounds = {
+                correct: '🔊 Ding! Correct!',
+                wrong: '🔊 Bzzt! Wrong!',
+                bonus: '🔊 Yay! Bonus!',
+                coins: '🔊 Coin sound!',
+                purchase: '🔊 Purchase!',
+                unlock: '🔊 Unlock!',
+                select: '🔊 Country selected!'
+            };
+
+            if (sounds[type]) {
+                indicator.textContent = sounds[type];
+                indicator.style.display = 'block';
+                setTimeout(() => {
+                    indicator.style.display = 'none';
+                }, 1500);
+            }
+        }
+
+        // Navigation
+        function showSection(section) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+            document.getElementById(section).classList.add('active');
+            event.target.classList.add('active');
+
+            if (section === 'city') {
+                updateCityView();
+            } else if (section === 'leaderboard') {
+                updateLeaderboard();
+            } else if (section === 'world') {
+                initWorldMap();
+            }
+        }
+
+        // File upload handlers
+        document.addEventListener('DOMContentLoaded', function () {
+            document.getElementById('cityFile').addEventListener('change', function (e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        gameState.cityImage = e.target.result;
+                        const uploadArea = document.getElementById('cityUpload');
+                        uploadArea.classList.add('has-image');
+                        uploadArea.innerHTML = `
+                    <p>✅ City image uploaded!</p>
+                    <img src="${e.target.result}" class="preview-image">
+                `;
+                        generatePuzzlePreview();
+                        playSound('upload');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            document.getElementById('team1File').addEventListener('change', function (e) {
+                handleTeamImageUpload(e, 'team1');
+            });
+
+            document.getElementById('team2File').addEventListener('change', function (e) {
+                handleTeamImageUpload(e, 'team2');
+            });
+
+            // Initialize displays
+            generatePuzzlePreview();
+            displayCityBuildings();
+            updateLeaderboard();
+        });
+
+        function handleTeamImageUpload(e, team) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    gameState.teams[team].avatar = e.target.result;
+                    document.getElementById(`${team}Preview`).src = e.target.result;
+                    document.getElementById(`${team}Preview`).style.display = 'block';
+                    playSound('upload');
+
+                    // Update map markers if we have the map ready
+                    if (gameState.worldMap && gameState.teams[team].countries.length > 0) {
+                        displayTeamAvatarsOnMap();
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function generatePuzzlePreview() {
+            const preview = document.getElementById('puzzlePreview');
+            preview.innerHTML = '';
+
+            for (let i = 0; i < 12; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'puzzle-piece';
+                if (gameState.cityImage) {
+                    const row = Math.floor(i / 4);
+                    const col = i % 4;
+                    piece.style.backgroundImage = `url(${gameState.cityImage})`;
+                    piece.style.backgroundPosition = `${-col * 100}% ${-row * 100}%`;
+                }
+                if (gameState.unlockedPieces.includes(i)) {
+                    piece.classList.add('unlocked');
+                }
+                preview.appendChild(piece);
+            }
+        }
+
+        function animateCoinEarn(teamElement, amount) {
+            const coinAnim = document.createElement('div');
+            coinAnim.className = 'coin-animation';
+            coinAnim.textContent = `+${amount}🪙`;
+            coinAnim.style.left = '50%';
+            coinAnim.style.top = '50%';
+
+            teamElement.style.position = 'relative';
+            teamElement.appendChild(coinAnim);
+
+            setTimeout(() => {
+                coinAnim.remove();
+            }, 1500);
+        }
+
+        function createConfetti() {
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.backgroundColor = ['#FFD700', '#FF6B6B', '#4ECDC4', '#45B7D1'][Math.floor(Math.random() * 4)];
+                    document.body.appendChild(confetti);
+
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 50);
+            }
+        }
+
+        function startGame() {
+            gameState.teams.team1.name = document.getElementById('team1Name').value;
+            gameState.teams.team2.name = document.getElementById('team2Name').value;
+
+            updateTeamDisplays();
+            updateCityView();
+
+            showSection('game');
+            playSound('start');
+        }
+
+        function resetGame() {
+            if (confirm('Are you sure you want to reset all progress?')) {
+                gameState = {
+                    teams: {
+                        team1: {
+                            name: 'Team Alpha',
+                            coins: 0,
+                            streak: 0,
+                            avatar: null,
+                            buildings: [],
+                            countries: [],
+                            totalSpent: 0
+                        },
+                        team2: {
+                            name: 'Team Beta',
+                            coins: 0,
+                            streak: 0,
+                            avatar: null,
+                            buildings: [],
+                            countries: [],
+                            totalSpent: 0
+                        }
+                    },
+                    currentTeam: 'team1',
+                    cityImage: null,
+                    unlockedPieces: [],
+                    currentQuestion: null,
+                    questionAnswered: false,
+                    usedQuestions: [],
+                    questionTimer: null,
+                    timeLeft: 30,
+                    worldMap: null,
+                    currentWorldTeam: 'team1',
+                    selectedCountry: null,
+                    countryPrices: new Map(),
+                    totalCountries: 0,
+                    geoLayer: null,
+                    teamMarkers: []
+                };
+
+                // Reset displays
+                document.getElementById('team1Name').value = 'Team Alpha';
+                document.getElementById('team2Name').value = 'Team Beta';
+                document.getElementById('cityUpload').classList.remove('has-image');
+                document.getElementById('cityUpload').innerHTML = `
+            <p>📸 Click to upload city image</p>
+            <p>Will be divided into 12 puzzle pieces</p>
+        `;
+                document.getElementById('puzzlePreview').innerHTML = '';
+                document.getElementById('team1Preview').style.display = 'none';
+                document.getElementById('team2Preview').style.display = 'none';
+
+                // Reset world map
+                if (gameState.worldMap) {
+                    gameState.worldMap.remove();
+                    gameState.worldMap = null;
+                }
+
+                updateTeamDisplays();
+                updateCityView();
+                updateLeaderboard();
+
+                alert('🔄 Game reset successfully!');
+            }
+        }
+
+        function updateTeamDisplays() {
+            // Update game section
+            document.getElementById('team1NameDisplay').textContent = `🔴 ${gameState.teams.team1.name}`;
+            document.getElementById('team2NameDisplay').textContent = `🔵 ${gameState.teams.team2.name}`;
+            document.getElementById('team1Coins').textContent = gameState.teams.team1.coins;
+            document.getElementById('team2Coins').textContent = gameState.teams.team2.coins;
+
+            // Update avatars
+            if (gameState.teams.team1.avatar) {
+                document.getElementById('team1Avatar').src = gameState.teams.team1.avatar;
+                document.getElementById('team1Avatar').style.display = 'block';
+            }
+            if (gameState.teams.team2.avatar) {
+                document.getElementById('team2Avatar').src = gameState.teams.team2.avatar;
+                document.getElementById('team2Avatar').style.display = 'block';
+            }
+
+            // Update current team highlight
+            document.querySelectorAll('#game .team').forEach(team => team.classList.remove('active'));
+            document.getElementById(`${gameState.currentTeam}Display`).classList.add('active');
+
+            // Update streaks
+            updateStreakDisplay('team1');
+            updateStreakDisplay('team2');
+        }
+
+        function updateStreakDisplay(team) {
+            const streakElement = document.getElementById(`${team}Streak`);
+            const streak = gameState.teams[team].streak;
+
+            if (streak > 0) {
+                streakElement.style.display = 'block';
+                streakElement.querySelector('span').textContent = streak;
+            } else {
+                streakElement.style.display = 'none';
+            }
+        }
+
+        function startQuestionTimer() {
+            gameState.timeLeft = 30;
+            const timerElement = document.getElementById('questionTimer');
+            timerElement.style.display = 'block';
+            timerElement.classList.remove('warning');
+
+            gameState.questionTimer = setInterval(() => {
+                gameState.timeLeft--;
+                timerElement.textContent = `⏰ ${gameState.timeLeft}`;
+
+                if (gameState.timeLeft <= 10) {
+                    timerElement.classList.add('warning');
+                }
+
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(gameState.questionTimer);
+                    if (!gameState.questionAnswered) {
+                        gameState.teams[gameState.currentTeam].streak = 0;
+                        updateTeamDisplays();
+                        alert('⏰ Time\'s up!');
+                    }
+                }
+            }, 1000);
+        }
+
+        function nextQuestion() {
+            if (gameState.questionTimer) {
+                clearInterval(gameState.questionTimer);
+            }
+
+            gameState.currentTeam = gameState.currentTeam === 'team1' ? 'team2' : 'team1';
+            gameState.questionAnswered = false;
+
+            const availableQuestions = [];
+            Object.keys(questions).forEach(category => {
+                questions[category].forEach((q, index) => {
+                    const questionId = `${category}_${index}`;
+                    if (!gameState.usedQuestions.includes(questionId)) {
+                        availableQuestions.push({ ...q, category, id: questionId });
+                    }
+                });
+            });
+
+            if (availableQuestions.length === 0) {
+                gameState.usedQuestions = [];
+                Object.keys(questions).forEach(category => {
+                    questions[category].forEach((q, index) => {
+                        availableQuestions.push({ ...q, category, id: `${category}_${index}` });
+                    });
+                });
+            }
+
+            const question = availableQuestions[Math.floor(Math.random() * availableQuestions.length)];
+            gameState.usedQuestions.push(question.id);
+            gameState.currentQuestion = question;
+
+            updateTeamDisplays();
+            displayQuestion(question);
+            startQuestionTimer();
+            document.getElementById('penalizeBtn').disabled = false;
+        }
+
+        function displayQuestion(question) {
+            document.getElementById('questionText').textContent = question.question;
+
+            const imageEl = document.getElementById('questionImage');
+            if (question.image) {
+                imageEl.style.display = 'block';
+                imageEl.textContent = question.image;
+            } else {
+                imageEl.style.display = 'none';
+            }
+
+            const container = document.getElementById('answersContainer');
+            container.innerHTML = '';
+
+            question.answers.forEach((answer, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer;
+                btn.onclick = () => selectAnswer(index);
+                container.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(index) {
+            if (gameState.questionAnswered) return;
+
+            if (gameState.questionTimer) {
+                clearInterval(gameState.questionTimer);
+            }
+            document.getElementById('questionTimer').style.display = 'none';
+
+            gameState.questionAnswered = true;
+            const correct = index === gameState.currentQuestion.correct;
+            const currentTeam = gameState.teams[gameState.currentTeam];
+            const teamElement = document.getElementById(`${gameState.currentTeam}Display`);
+
+            document.querySelectorAll('.answer-btn').forEach((btn, i) => {
+                if (i === gameState.currentQuestion.correct) {
+                    btn.classList.add('correct');
+                } else if (i === index && !correct) {
+                    btn.classList.add('wrong');
+                }
+                btn.onclick = null;
+            });
+
+            if (correct) {
+                currentTeam.coins += 10;
+                currentTeam.streak++;
+                animateCoinEarn(teamElement, 10);
+                playSound('correct');
+
+                if (currentTeam.streak === 5) {
+                    setTimeout(() => {
+                        currentTeam.coins += 20;
+                        currentTeam.streak = 0;
+                        animateCoinEarn(teamElement, 20);
+                        playSound('bonus');
+                        createConfetti();
+
+                        if (gameState.unlockedPieces.length < 12) {
+                            let newPiece;
+                            do {
+                                newPiece = Math.floor(Math.random() * 12);
+                            } while (gameState.unlockedPieces.includes(newPiece));
+
+                            gameState.unlockedPieces.push(newPiece);
+                            generatePuzzlePreview();
+                            playSound('unlock');
+                        }
+
+                        alert(`🎉 ${currentTeam.name} earned a 20 coin streak bonus and unlocked a puzzle piece!`);
+                    }, 800);
+                }
+            } else {
+                currentTeam.streak = 0;
+                playSound('wrong');
+            }
+
+            updateTeamDisplays();
+            updateWorldDisplay();
+            document.getElementById('penalizeBtn').disabled = true;
+        }
+
+        function penalizeTeam() {
+            const currentTeam = gameState.teams[gameState.currentTeam];
+            currentTeam.coins = Math.max(0, currentTeam.coins - 5);
+            updateTeamDisplays();
+            updateWorldDisplay();
+            playSound('penalty');
+            alert(`❌ ${currentTeam.name} penalized -5 coins for rule violation!`);
+        }
+
+        function updateCityView() {
+            document.getElementById('cityTeam1Name').textContent = `🔴 ${gameState.teams.team1.name}`;
+            document.getElementById('cityTeam2Name').textContent = `🔵 ${gameState.teams.team2.name}`;
+            document.getElementById('cityTeam1Coins').textContent = gameState.teams.team1.coins;
+            document.getElementById('cityTeam2Coins').textContent = gameState.teams.team2.coins;
+
+            const selector = document.getElementById('teamSelector');
+            selector.innerHTML = `
+                <option value="team1">${gameState.teams.team1.name}</option>
+                <option value="team2">${gameState.teams.team2.name}</option>
+            `;
+
+            displayCityBuildings();
+        }
+
+        function displayCityBuildings() {
+            const grid = document.getElementById('cityGrid');
+            grid.innerHTML = '';
+
+            const selectedTeam = document.getElementById('teamSelector').value;
+            const team = gameState.teams[selectedTeam];
+
+            buildings.forEach((building, index) => {
+                const buildingEl = document.createElement('div');
+                buildingEl.className = 'building';
+
+                const isOwned = team.buildings.includes(index);
+                const canAfford = team.coins >= building.cost;
+
+                if (isOwned) {
+                    buildingEl.classList.add('owned');
+                } else if (!canAfford) {
+                    buildingEl.classList.add('locked');
+                }
+
+                buildingEl.innerHTML = `
+                    <div class="building-icon">${building.icon}</div>
+                    <div class="building-info">
+                        <div class="building-name">${building.name}</div>
+                        <div class="building-cost">💰 ${building.cost} coins</div>
+                        <div style="font-size: 0.8rem; color: #666; margin-top: 5px;">${building.description}</div>
+                        ${isOwned ? '<div style="color: green; font-weight: bold; margin-top: 5px;">✅ Owned</div>' : ''}
+                    </div>
+                `;
+
+                if (!isOwned && canAfford) {
+                    buildingEl.onclick = () => buyBuilding(selectedTeam, index);
+                }
+
+                grid.appendChild(buildingEl);
+            });
+        }
+
+        function switchTeamView() {
+            displayCityBuildings();
+        }
+
+        function buyBuilding(teamId, buildingIndex) {
+            const team = gameState.teams[teamId];
+            const building = buildings[buildingIndex];
+
+            if (team.coins >= building.cost && !team.buildings.includes(buildingIndex)) {
+                team.coins -= building.cost;
+                team.buildings.push(buildingIndex);
+
+                const buildingEl = event.target.closest('.building');
+                createSparkleEffect(buildingEl);
+
+                updateCityView();
+                updateWorldDisplay();
+                playSound('purchase');
+
+                alert(`🎉 ${team.name} bought ${building.name} for ${building.cost} coins!`);
+            }
+        }
+
+        function createSparkleEffect(element) {
+            for (let i = 0; i < 10; i++) {
+                setTimeout(() => {
+                    const sparkle = document.createElement('div');
+                    sparkle.className = 'sparkle-effect';
+                    sparkle.textContent = '✨';
+                    sparkle.style.left = Math.random() * 100 + '%';
+                    sparkle.style.top = Math.random() * 100 + '%';
+
+                    element.style.position = 'relative';
+                    element.appendChild(sparkle);
+
+                    setTimeout(() => sparkle.remove(), 1000);
+                }, i * 100);
+            }
+        }
+
+        function updateLeaderboard() {
+            const content = document.getElementById('leaderboardContent');
+
+            const teams = Object.keys(gameState.teams).map(key => ({
+                id: key,
+                ...gameState.teams[key]
+            })).sort((a, b) => b.coins - a.coins);
+
+            content.innerHTML = '';
+
+            teams.forEach((team, index) => {
+                const item = document.createElement('div');
+                item.className = 'leaderboard-item';
+                item.style.animationDelay = `${index * 0.1}s`;
+
+                const medals = ['🥇', '🥈', '🥉'];
+                const medal = medals[index] || '🏅';
+
+                item.innerHTML = `
+                    <div class="rank">${medal}</div>
+                    ${team.avatar ? `<img src="${team.avatar}" style="width: 60px; height: 60px; border-radius: 50%; margin-right: 20px; border: 3px solid #ddd;">` : ''}
+                    <div class="team-info">
+                        <h3>${team.name}</h3>
+                        <div class="team-stats">
+                            <div class="stat">💰 ${team.coins} coins</div>
+                            <div class="stat">🏢 ${team.buildings.length} buildings</div>
+                            <div class="stat">🌍 ${team.countries.length} countries</div>
+                            <div class="stat">🔥 Current streak: ${team.streak}</div>
+                        </div>
+                    </div>
+                `;
+
+                content.appendChild(item);
+            });
+
+            const puzzleContainer = document.getElementById('leaderboardPuzzle');
+            puzzleContainer.innerHTML = '';
+            generatePuzzlePreview();
+
+            const puzzlePreview = document.getElementById('puzzlePreview');
+            if (puzzlePreview) {
+                puzzleContainer.innerHTML = puzzlePreview.innerHTML;
+            }
+
+            document.getElementById('puzzleProgress').textContent = `${gameState.unlockedPieces.length}/12`;
+        }
+
+        // Initialize when page loads
+        window.addEventListener('load', function () {
+            setTimeout(() => {
+                document.querySelector('.header h1').style.animation = 'titlePulse 2s infinite alternate';
+            }, 500);
+        });
+
+        function selectAnswer(index) {
+            if (gameState.questionAnswered) return;
+
+            if (gameState.questionTimer) {
+                clearInterval(gameState.questionTimer);
+            }
+            document.getElementById('questionTimer').style.display = 'none';
+
+            gameState.questionAnswered = true;
+            const correct = index === gameState.currentQuestion.correct;
+            const currentTeam = gameState.teams[gameState.currentTeam];
+            const teamElement = document.getElementById(`${gameState.currentTeam}Display`);
+
+            document.querySelectorAll('.answer-btn').forEach((btn, i) => {
+                if (i === gameState.currentQuestion.correct) {
+                    btn.classList.add('correct');
+                } else if (i === index && !correct) {
+                    btn.classList.add('wrong');
+                }
+                btn.onclick = null;
+            });
+
+            if (correct) {
+                // Ҳисоб кардани мавқеи савол ва гурӯҳ барои аниматсия
+                const questionRect = document.getElementById('questionCard').getBoundingClientRect();
+                const teamRect = teamElement.getBoundingClientRect();
+
+                // Эҷоди 5 танга барои аниматсия
+                for (let i = 0; i < 10; i++) {
+                    setTimeout(() => {
+                        createCoinJourneyAnimation(
+                            questionRect.left + questionRect.width / 2,
+                            questionRect.top + questionRect.height / 2,
+                            teamRect.left + teamRect.width / 2,
+                            teamRect.top + teamRect.height / 2
+                        );
+                    }, i * 150);
+                }
+
+                // Навсозии ҳолат пас аз аниматсия
+                setTimeout(() => {
+                    currentTeam.coins += 10;
+                    currentTeam.streak++;
+                    updateTeamDisplays();
+                    updateWorldDisplay();
+                    saveGameState();
+                    playSound('correct');
+                }, 1000);
+
+                if (currentTeam.streak === 5) {
+                    setTimeout(() => {
+                        currentTeam.coins += 20;
+                        currentTeam.streak = 0;
+                        animateCoinEarn(teamElement, 20);
+                        playSound('bonus');
+                        createConfetti();
+                        saveGameState();
+
+                        if (gameState.unlockedPieces.length < 12) {
+                            let newPiece;
+                            do {
+                                newPiece = Math.floor(Math.random() * 12);
+                            } while (gameState.unlockedPieces.includes(newPiece));
+
+                            gameState.unlockedPieces.push(newPiece);
+                            generatePuzzlePreview();
+                            saveGameState();
+                            playSound('unlock');
+                        }
+
+                        alert(`🎉 ${currentTeam.name} earned a 20 coin streak bonus and unlocked a puzzle piece!`);
+                    }, 1800);
+                }
+            } else {
+                currentTeam.streak = 0;
+                updateTeamDisplays();
+                saveGameState();
+                playSound('wrong');
+            }
+
+            document.getElementById('penalizeBtn').disabled = true;
+        }
+
+        // Функсияи нав барои эҷоди аниматсияи ҳаракати танга
+        function createCoinJourneyAnimation(startX, startY, endX, endY) {
+            const coin = document.createElement('div');
+            coin.className = 'coin-journey';
+            coin.textContent = '🪙';
+            coin.style.position = 'fixed';
+            coin.style.left = `${startX}px`;
+            coin.style.top = `${startY}px`;
+
+            // Ҳисоб кардани масофа барои аниматсия
+            const deltaX = endX - startX;
+            const deltaY = endY - startY;
+
+            // Танзими тағйироти CSS барои аниматсия
+            coin.style.setProperty('--tx', `${deltaX}px`);
+            coin.style.setProperty('--ty', `${deltaY}px`);
+
+            document.body.appendChild(coin);
+
+            // Ҳазф кардани унсур пас аз аниматсия
+            setTimeout(() => {
+                coin.remove();
+            }, 1500);
+        }
+
+
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
+
+</body>
+
+</html>
