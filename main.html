@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Healthy Food Team Game - QIS Virtual School</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Comic Sans MS', cursive, Arial, sans-serif;
+      background: linear-gradient(135deg, #f15912 0%, #C5C6C6 30%, #143069 100%);
+      min-height: 100vh;
+      color: #333;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .header {
+      text-align: center;
+      color: white;
+      margin-bottom: 30px;
+      position: relative;
+    }
+
+    .header h1 {
+      font-size: 66px;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      animation: titlePulse 2s infinite alternate;
+    }
+
+    @keyframes titlePulse {
+      0% {
+        transform: scale(1);
+      }
+
+      100% {
+        transform: scale(1.02);
+      }
+    }
+
+    .header .subtitle {
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+    }
+
+    .nav-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      padding: 15px 30px;
+      background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+      border: none;
+      border-radius: 30px;
+      color: white;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      position: relative;
+      overflow: hidden;
+      text-decoration: none;
+
+    }
+
+    .nav-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(45deg, #4ECDC4, #44A08D);
+      transform: scale(1.05);
+    }
+
+    .section {
+      display: none;
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+      margin-bottom: 20px;
+      animation: slideIn 0.5s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    /* Home Section */
+    .home-content {
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .welcome-text {
+      font-size: 2rem;
+      color: #667eea;
+      margin-bottom: 30px;
+      animation: fadeInUp 1s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .teams-preview {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin: 40px 0;
+      flex-wrap: wrap;
+    }
+
+    .team-card {
+      background: linear-gradient(135deg, #FF9A9E, #FECFEF);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      min-width: 250px;
+      animation: bounceIn 0.8s ease-out;
+    }
+
+    @keyframes bounceIn {
+
+      0%,
+      20%,
+      53%,
+      80%,
+      100% {
+        transform: translateY(0);
+      }
+
+      40%,
+      43% {
+        transform: translateY(-15px);
+      }
+
+      70% {
+        transform: translateY(-7px);
+      }
+
+      90% {
+        transform: translateY(-3px);
+      }
+    }
+
+    /* Setup Section */
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      margin-top: 30px;
+    }
+
+    .upload-area {
+      border: 3px dashed #ddd;
+      border-radius: 15px;
+      padding: 40px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: linear-gradient(45deg, #f8f9ff, #fff);
+    }
+
+    .upload-area:hover {
+      border-color: #4ECDC4;
+      background: linear-gradient(45deg, #e8f4fd, #f0fff4);
+      transform: translateY(-2px);
+    }
+
+    .upload-area.has-image {
+      border-color: #4ECDC4;
+      background: linear-gradient(45deg, #f0fff4, #e8f8f5);
+    }
+
+    .preview-image {
+      max-width: 100%;
+      max-height: 200px;
+      border-radius: 10px;
+      margin-top: 10px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .input-group {
+      margin: 20px 0;
+    }
+
+    .input-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      font-size: 1rem;
+      transition: border-color 0.3s ease;
+    }
+
+    .input-group input:focus {
+      border-color: #4ECDC4;
+      outline: none;
+    }
+
+    /* Game Section */
+    .teams-container {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 30px;
+      gap: 20px;
+    }
+
+    .team {
+      background: linear-gradient(135deg, #FF9A9E, #FECFEF);
+      padding: 25px;
+      border-radius: 20px;
+      min-width: 220px;
+      text-align: center;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .team.active {
+      background: linear-gradient(135deg, #A8EDEA, #FED6E3);
+      transform: scale(1.05);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+      animation: teamPulse 1s infinite alternate;
+    }
+
+    @keyframes teamPulse {
+      0% {
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+      }
+
+      100% {
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      }
+    }
+
+    .team-avatar {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      margin: 0 auto 15px;
+      border: 4px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .coins {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #FFD700;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      margin: 10px 0;
+    }
+
+    .streak-display {
+      background: linear-gradient(45deg, #FFD700, #FFA000);
+      color: white;
+      padding: 8px 15px;
+      border-radius: 20px;
+      margin: 10px 0;
+      font-weight: bold;
+      font-size: 0.9rem;
+      animation: streakPulse 0.5s ease-out;
+    }
+
+    @keyframes streakPulse {
+      0% {
+        transform: scale(0.8);
+      }
+
+      50% {
+        transform: scale(1.1);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .game-card {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      padding: 40px;
+      border-radius: 20px;
+      margin: 30px 0;
+      min-height: 400px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+      .food-image {
+        width: 200px;
+        height: 200px;
+    
+        border-radius: 15px;
+        overflow: hidden;
+      
+        margin: 20px auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .food-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+
+      .food-name {
+        font-size: 2.5rem;
+        margin: 20px 0;
+        text-align: center;
+        color: #fdbb2d;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+      }
+
+    .timer {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .timer.warning {
+      background: rgba(255, 0, 0, 0.7);
+      animation: timerWarning 0.5s infinite alternate;
+    }
+
+    @keyframes timerWarning {
+      0% {
+        transform: scale(1);
+      }
+
+      100% {
+        transform: scale(1.05);
+      }
+    }
+
+    .answers {
+      display: flex;
+      gap: 30px;
+      margin-top: 30px;
+      z-index: 1;
+      position: relative;
+    }
+
+    .answer-btn {
+      padding: 20px 40px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-radius: 15px;
+      color: white;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      min-width: 150px;
+    }
+
+    .answer-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .answer-btn.correct {
+      background: linear-gradient(45deg, #4CAF50, #45a049);
+      border-color: #4CAF50;
+      animation: correctAnswer 0.6s ease-out;
+    }
+
+    .answer-btn.wrong {
+      background: linear-gradient(45deg, #F44336, #d32f2f);
+      border-color: #F44336;
+      animation: wrongAnswer 0.6s ease-out;
+    }
+
+    @keyframes correctAnswer {
+      0% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.1);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    @keyframes wrongAnswer {
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      25% {
+        transform: translateX(-10px);
+      }
+
+      75% {
+        transform: translateX(10px);
+      }
+    }
+
+    .feedback-message {
+      margin-top: 20px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      font-size: 1.1rem;
+      text-align: center;
+      animation: slideDown 0.3s ease-out;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin: 30px 0;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 15px 30px;
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn.danger {
+      background: linear-gradient(45deg, #FF6B6B, #d63384);
+    }
+
+    /* Leaderboard Styles */
+    .leaderboard {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .leaderboard-item {
+      display: flex;
+      align-items: center;
+      padding: 20px;
+      margin: 15px 0;
+      background: linear-gradient(45deg, #f1f1f1, #e8e8e8);
+      border-radius: 15px;
+      transition: all 0.3s ease;
+      animation: leaderboardSlide 0.5s ease-out;
+    }
+
+    @keyframes leaderboardSlide {
+      from {
+        transform: translateX(-30px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .leaderboard-item:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .rank {
+      font-size: 2rem;
+      margin-right: 25px;
+      animation: rankPulse 2s infinite;
+    }
+
+    @keyframes rankPulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.1);
+      }
+    }
+
+    .team-info {
+      flex-grow: 1;
+    }
+
+    .team-stats {
+      display: flex;
+      gap: 20px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      background: rgba(102, 126, 234, 0.1);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+    }
+
+    /* Animation Effects */
+    .coin-animation {
+      position: absolute;
+      font-size: 2rem;
+      color: #FFD700;
+      animation: coinFly 1.5s ease-out forwards;
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    @keyframes coinFly {
+      0% {
+        transform: scale(0) rotate(0deg);
+        opacity: 1;
+      }
+
+      50% {
+        transform: scale(1.2) rotate(180deg);
+        opacity: 1;
+      }
+
+      100% {
+        transform: scale(0.8) rotate(360deg) translateY(-100px);
+        opacity: 0;
+      }
+    }
+
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #FFD700;
+      animation: confettiFall 3s linear forwards;
+      pointer-events: none;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(-100vh) rotate(0deg);
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    .fly-star {
+      position: absolute;
+      animation: flyStar 1.2s ease-out forwards;
+      font-size: 1.5rem;
+      color: #fdbb2d;
+      z-index: 100;
+    }
+
+    @keyframes flyStar {
+      0% {
+        transform: translateY(0) translateX(0);
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateY(-300px) translateX(200px);
+        opacity: 0;
+      }
+    }
+
+    /* Win Screen */
+    .win-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .win-content {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      padding: 60px;
+      border-radius: 30px;
+      text-align: center;
+      color: white;
+      max-width: 500px;
+      box-shadow: 0 0 50px rgba(102, 126, 234, 0.5);
+      animation: winPop 0.5s ease-out;
+    }
+
+    @keyframes winPop {
+      0% {
+        transform: scale(0.5);
+        opacity: 0;
+      }
+
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .win-content h2 {
+      font-size: 3rem;
+      margin-bottom: 20px;
+      color: #fdbb2d;
+    }
+
+    .win-content p {
+      font-size: 1.3rem;
+      margin-bottom: 30px;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+
+      .setup-grid,
+      .teams-container {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .answers {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .header h1 {
+        font-size: 2rem;
+      }
+
+      .nav-btn {
+        padding: 12px 20px;
+        font-size: 1rem;
+      }
+
+      .food-name {
+        font-size: 2rem;
+      }
+
+      .food-image {
+        width: 150px;
+        height: 150px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🎓 <span style="color: #EB6020; font-size: 60px;">Q</span><span
+          style="color: #feffff; font-size: 60px;">I</span><span style="color: #1F3155; font-size: 60px;">S</span>
+        Virtual School</h1>
+      <p>Complete Educational Game for Children</p>
+    </div>
+    <div class="nav-buttons">
+  <!-- Buttons that call JavaScript function -->
+  <button class="nav-btn active" onclick="showSection('home')">🏠 Home</button>
+  <button class="nav-btn" onclick="showSection('setup')">⚙️ Setup</button>
+  <button class="nav-btn" onclick="showSection('game')">🎮 Play Game</button>
+  <button class="nav-btn" onclick="showSection('city')">🏙️ My City</button>
+
+  <!-- Links styled like buttons -->
+  <a class="nav-btn" href="./index.html#world">🌍 My World</a>
+  <a class="nav-btn" href="./index.html#leaderboard">🏆 Leaderboard</a>
+</div>
+
+    <!-- Home Section -->
+    <div id="home" class="section active">
+      <div class="home-content">
+        <div class="welcome-text">
+          Welcome to the Healthy Food Team Challenge! 🌟
+        </div>
+        <p style="font-size: 1.2rem; color: #666; margin-bottom: 30px;">
+          Two teams compete to identify healthy and unhealthy foods correctly. Learn about nutrition while having fun!
+        </p>
+        <div class="teams-preview">
+          <div class="team-card">
+            <h3>🔴 Team Red</h3>
+            <p>Ready to make healthy choices!</p>
+            <div class="coins">⭐ 0 points</div>
+          </div>
+          <div class="team-card">
+            <h3>🔵 Team Blue</h3>
+            <p>Let's learn about nutrition!</p>
+            <div class="coins">⭐ 0 points</div>
+          </div>
+        </div>
+        <div class="controls">
+          <button class="btn" onclick="showSection('setup')">🚀 Setup Teams</button>
+          <button class="btn" onclick="showSection('game')">▶️ Quick Start</button>
+          <button class="btn" onclick="window.history.back()">🔙 Go Back</button>
+        </div>
+      </div>
+    </div>
+    <!-- Setup Section -->
+    <div id="setup" class="section">
+      <h2>🛠️ Team Setup</h2>
+      <div class="setup-grid">
+        <div>
+          <h3>🔴 Team Red Setup</h3>
+          <div class="input-group">
+            <label>Team Name:</label>
+            <input type="text" id="team1Name" value="Team Red" placeholder="Enter team name">
+          </div>
+          <div class="upload-area" onclick="document.getElementById('team1File').click()">
+            <p>📷 Upload Team Photo</p>
+            <p>Click to select team image</p>
+            <input type="file" id="team1File" style="display: none" accept="image/*">
+            <img id="team1Preview" class="preview-image" style="display: none">
+          </div>
+        </div>
+        <div>
+          <h3>🔵 Team Blue Setup</h3>
+          <div class="input-group">
+            <label>Team Name:</label>
+            <input type="text" id="team2Name" value="Team Blue" placeholder="Enter team name">
+          </div>
+          <div class="upload-area" onclick="document.getElementById('team2File').click()">
+            <p>📷 Upload Team Photo</p>
+            <p>Click to select team image</p>
+            <input type="file" id="team2File" style="display: none" accept="image/*">
+            <img id="team2Preview" class="preview-image" style="display: none">
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn" onclick="startGame()">🎯 Start Game</button>
+        <button class="btn" onclick="resetGame()">🔄 Reset All</button>
+      </div>
+    </div>
+    <!-- Game Section -->
+    <div id="game" class="section">
+      <h2>🍎 Healthy Food Challenge</h2>
+      <div class="teams-container">
+        <div class="team" id="team1Display">
+          <img id="team1Avatar" class="team-avatar" style="display: none;">
+          <h3 id="team1NameDisplay">🔴 Team Red</h3>
+          <div class="coins">⭐ <span id="team1Points">0</span></div>
+          <div class="streak-display" id="team1Streak" style="display: none;">
+            🔥 Streak: <span>0</span>/3
+          </div>
+        </div>
+        <div class="team" id="team2Display">
+          <img id="team2Avatar" class="team-avatar" style="display: none;">
+          <h3 id="team2NameDisplay">🔵 Team Blue</h3>
+          <div class="coins">⭐ <span id="team2Points">0</span></div>
+          <div class="streak-display" id="team2Streak" style="display: none;">
+            🔥 Streak: <span>0</span>/3
+          </div>
+        </div>
+      </div>
+      <div class="game-card" id="gameCard">
+        <div class="timer" id="gameTimer" style="display: none;">⏰ 40</div>
+        <div id="gameContent">
+          <h3 style="color: #fdbb2d; font-size: 1.5rem; margin-bottom: 20px;">
+            Click "Next Food" to start the challenge! 🍎
+          </h3>
+          <p style="color: #eee;">Teams will take turns identifying whether foods are healthy or unhealthy.</p>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn" onclick="nextFood()">➡️ Next Food</button>
+        <button class="btn danger" onclick="penalizeTeam()" id="penalizeBtn" disabled>❌ Penalize (-1 point)</button>
+      </div>
+    </div>
+    <!-- Leaderboard Section -->
+    <div id="leaderboard" class="section">
+      <h2>🏆 Game Results</h2>
+      <div class="leaderboard" id="leaderboardContent"></div>
+      <div class="controls">
+        <button class="btn" onclick="resetGame()">🔄 Play Again</button>
+        <button class="btn" onclick="showSection('home')">🏠 Home</button>
+      </div>
+    </div>
+  </div>
+  <!-- Win Screen -->
+  <div class="win-screen" id="winScreen">
+    <div class="win-content">
+      <h2 id="winTitle">🏆 Game Complete!</h2>
+      <p id="winMessage">Congratulations to all teams!</p>
+      <button class="btn" onclick="hideWinScreen()">Continue</button>
+    </div>
+  </div>
+  <script>
+    // Game data
+    const foods = [
+      { name: "Apple", emoji: "🍎", isHealthy: true, description: "Apples are healthy! Full of vitamins and fiber." },
+      { name: "Broccoli", emoji: "🥦", isHealthy: true, description: "Broccoli is very healthy! Full of vitamins and nutrients." },
+      { name: "Carrot", emoji: "🥕", isHealthy: true, description: "Carrots are healthy! Good for your eyes." },
+      { name: "Fish", emoji: "🐟", isHealthy: true, description: "Fish is healthy! Full of protein and omega-3." },
+      { name: "Milk", emoji: "🥛", isHealthy: true, description: "Milk is healthy! Makes bones strong." },
+      { name: "Salad", emoji: "🥗", isHealthy: true, description: "Salad is very healthy! Full of vitamins." },
+      { name: "Orange", emoji: "🍊", isHealthy: true, description: "Oranges are healthy! Full of vitamin C." },
+      { name: "Yogurt", emoji: "🍨", isHealthy: true, description: "Yogurt is healthy! Good for your stomach." },
+      { name: "Nuts", emoji: "🥜", isHealthy: true, description: "Nuts are healthy! Full of good fats and protein." },
+
+      { name: "Candy", emoji: "🍭", isHealthy: false, description: "Candy is unhealthy! Too much sugar." },
+      { name: "Chips", emoji: "🍟", isHealthy: false, description: "Chips are unhealthy! Too much salt and oil." },
+      { name: "Soda", emoji: "🥤", isHealthy: false, description: "Soda is unhealthy! Too much sugar." },
+      { name: "Donut", emoji: "🍩", isHealthy: false, description: "Donuts are unhealthy! Too much sugar and fat." },
+      { name: "Pizza", emoji: "🍕", isHealthy: false, description: "Pizza can be unhealthy! Too much cheese and oil." },
+      { name: "Ice Cream", emoji: "🍨", isHealthy: false, description: "Ice cream is unhealthy! Too much sugar and fat." },
+      { name: "Burger", emoji: "🍔", isHealthy: false, description: "Burgers are often unhealthy! Too much fat." },
+      { name: "Fries", emoji: "🍟", isHealthy: false, description: "French fries are unhealthy! Fried and salty." },
+      { name: "Cake", emoji: "🎂", isHealthy: false, description: "Cake is unhealthy! Too much sugar." },
+      { name: "Chocolate", emoji: "🍫", isHealthy: false, description: "Too much chocolate is unhealthy! Full of sugar." }
+    ];
+    // Game state
+    let gameState = {
+      teams: {
+        team1: { name: 'Team Red', points: 0, streak: 0, avatar: null },
+        team2: { name: 'Team Blue', points: 0, streak: 0, avatar: null }
+      },
+      currentTeam: 'team1',
+      currentFoodIndex: 0,
+      usedFoods: [],
+      currentFood: null,
+      gameAnswered: false,
+      gameTimer: null,
+      timeLeft: 40,
+      totalFoods: 10,
+      questionsAsked: 0
+    };
+    // Sound effects simulation
+    function playSound(type) {
+      try {
+        const audio = new Audio(`${type}.mp3`);
+        audio.play().catch(e => console.log('Audio play failed:', e));
+      } catch (e) {
+        console.log('Sound not available:', type);
+      }
+    }
+    // Navigation functions
+    function showSection(section) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(section).classList.add('active');
+      event.target.classList.add('active');
+      if (section === 'leaderboard') {
+        updateLeaderboard();
+      }
+    }
+    // File upload handlers
+    document.addEventListener('DOMContentLoaded', function () {
+      document.getElementById('team1File').addEventListener('change', function (e) {
+        handleTeamImageUpload(e, 'team1');
+      });
+      document.getElementById('team2File').addEventListener('change', function (e) {
+        handleTeamImageUpload(e, 'team2');
+      });
+    });
+    function handleTeamImageUpload(e, team) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          gameState.teams[team].avatar = e.target.result;
+          document.getElementById(`${team}Preview`).src = e.target.result;
+          document.getElementById(`${team}Preview`).style.display = 'block';
+          document.getElementById(`${team}File`).parentElement.classList.add('has-image');
+          playSound('upload');
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+    function startGame() {
+      gameState.teams.team1.name = document.getElementById('team1Name').value || 'Team Red';
+      gameState.teams.team2.name = document.getElementById('team2Name').value || 'Team Blue';
+
+      // Reset game state
+      gameState.currentTeam = 'team1';
+      gameState.questionsAsked = 0;
+      gameState.usedFoods = [];
+
+      updateTeamDisplays();
+      showSection('game');
+      playSound('start');
+    }
+    function resetGame() {
+      if (confirm('Are you sure you want to reset all progress?')) {
+        gameState = {
+          teams: {
+            team1: { name: 'Team Red', points: 0, streak: 0, avatar: null },
+            team2: { name: 'Team Blue', points: 0, streak: 0, avatar: null }
+          },
+          currentTeam: 'team1',
+          currentFoodIndex: 0,
+          usedFoods: [],
+          currentFood: null,
+          gameAnswered: false,
+          gameTimer: null,
+          timeLeft: 40,
+          totalFoods: 10,
+          questionsAsked: 0
+        };
+        // Reset UI
+        document.getElementById('team1Name').value = 'Team Red';
+        document.getElementById('team2Name').value = 'Team Blue';
+        document.getElementById('team1Preview').style.display = 'none';
+        document.getElementById('team2Preview').style.display = 'none';
+        document.querySelectorAll('.upload-area').forEach(area => area.classList.remove('has-image'));
+        updateTeamDisplays();
+        updateLeaderboard();
+
+        document.getElementById('gameContent').innerHTML = `
+          <h3 style="color: #fdbb2d; font-size: 1.5rem; margin-bottom: 20px;">
+            Click "Next Food" to start the challenge! 🍎
+          </h3>
+          <p style="color: #eee;">Teams will take turns identifying whether foods are healthy or unhealthy.</p>
+        `;
+        alert('🔄 Game reset successfully!');
+      }
+    }
+    function updateTeamDisplays() {
+      // Update team names
+      document.getElementById('team1NameDisplay').textContent = `🔴 ${gameState.teams.team1.name}`;
+      document.getElementById('team2NameDisplay').textContent = `🔵 ${gameState.teams.team2.name}`;
+
+      // Update points
+      document.getElementById('team1Points').textContent = gameState.teams.team1.points;
+      document.getElementById('team2Points').textContent = gameState.teams.team2.points;
+      // Update avatars
+      if (gameState.teams.team1.avatar) {
+        document.getElementById('team1Avatar').src = gameState.teams.team1.avatar;
+        document.getElementById('team1Avatar').style.display = 'block';
+      }
+      if (gameState.teams.team2.avatar) {
+        document.getElementById('team2Avatar').src = gameState.teams.team2.avatar;
+        document.getElementById('team2Avatar').style.display = 'block';
+      }
+      // Update current team highlight
+      document.querySelectorAll('.team').forEach(team => team.classList.remove('active'));
+      document.getElementById(`${gameState.currentTeam}Display`).classList.add('active');
+      // Update streaks
+      updateStreakDisplay('team1');
+      updateStreakDisplay('team2');
+    }
+    function updateStreakDisplay(team) {
+      const streakElement = document.getElementById(`${team}Streak`);
+      const streak = gameState.teams[team].streak;
+      if (streak > 0) {
+        streakElement.style.display = 'block';
+        streakElement.querySelector('span').textContent = streak;
+      } else {
+        streakElement.style.display = 'none';
+      }
+    }
+    function startGameTimer() {
+      gameState.timeLeft = 40;
+      const timerElement = document.getElementById('gameTimer');
+      timerElement.style.display = 'block';
+      timerElement.classList.remove('warning');
+      gameState.gameTimer = setInterval(() => {
+        gameState.timeLeft--;
+        timerElement.textContent = `⏰ ${gameState.timeLeft}`;
+        if (gameState.timeLeft <= 5) {
+          timerElement.classList.add('warning');
+        }
+        if (gameState.timeLeft <= 0) {
+          clearInterval(gameState.gameTimer);
+          if (!gameState.gameAnswered) {
+            gameState.teams[gameState.currentTeam].streak = 0;
+            updateTeamDisplays();
+            alert(`⏰ Time's up for ${gameState.teams[gameState.currentTeam].name}!`);
+            setTimeout(() => {
+              nextFood();
+            }, 1000);
+          }
+        }
+      }, 1000);
+    }
+    function nextFood() {
+      if (gameState.gameTimer) {
+        clearInterval(gameState.gameTimer);
+        document.getElementById('gameTimer').style.display = 'none';
+      }
+      // Check if game is complete
+      if (gameState.questionsAsked >= gameState.totalFoods) {
+        showWinScreen();
+        return;
+      }
+      // Switch teams
+      gameState.currentTeam = gameState.currentTeam === 'team1' ? 'team2' : 'team1';
+      gameState.gameAnswered = false;
+      gameState.questionsAsked++;
+      // Get available foods
+      const availableFoods = foods.filter((_, index) => !gameState.usedFoods.includes(index));
+
+      if (availableFoods.length === 0) {
+        // Reset used foods if we run out
+        gameState.usedFoods = [];
+      }
+      // Select random food
+      const foodIndex = Math.floor(Math.random() * availableFoods.length);
+      const selectedFood = availableFoods[foodIndex];
+      const originalIndex = foods.findIndex(food => food.name === selectedFood.name);
+
+      gameState.usedFoods.push(originalIndex);
+      gameState.currentFood = selectedFood;
+      updateTeamDisplays();
+      displayFood(selectedFood);
+      startGameTimer();
+      document.getElementById('penalizeBtn').disabled = false;
+    }
+    function displayFood(food) {
+      const gameContent = document.getElementById('gameContent');
+      gameContent.innerHTML = `
+        <div class="food-image">
+          <div style="font-size: 8rem;">${food.emoji}</div>
+        </div>
+        <div class="food-name">${food.name}</div>
+        <div class="answers">
+          <button class="answer-btn" onclick="selectAnswer(true)">
+            ✅ Healthy
+          </button>
+          <button class="answer-btn" onclick="selectAnswer(false)">
+            ❌ Unhealthy
+          </button>
+        </div>
+        <div id="feedback" style="display: none;"></div>
+      `;
+    }
+    function selectAnswer(isHealthy) {
+      if (gameState.gameAnswered) return;
+      if (gameState.gameTimer) {
+        clearInterval(gameState.gameTimer);
+      }
+      document.getElementById('gameTimer').style.display = 'none';
+      gameState.gameAnswered = true;
+      const correct = isHealthy === gameState.currentFood.isHealthy;
+      const currentTeam = gameState.teams[gameState.currentTeam];
+      // Update button states
+      const buttons = document.querySelectorAll('.answer-btn');
+      buttons.forEach((btn, index) => {
+        const btnIsHealthy = index === 0; // First button is "Healthy"
+        if (btnIsHealthy === gameState.currentFood.isHealthy) {
+          btn.classList.add('correct');
+        } else if (btnIsHealthy === isHealthy && !correct) {
+          btn.classList.add('wrong');
+        }
+        btn.onclick = null;
+      });
+      // Show feedback
+      const feedback = document.getElementById('feedback');
+      feedback.style.display = 'block';
+      feedback.className = 'feedback-message';
+      feedback.innerHTML = gameState.currentFood.description;
+      if (correct) {
+        feedback.style.background = 'rgba(76, 175, 80, 0.2)';
+        currentTeam.points += 1;
+        currentTeam.streak++;
+
+        // Create star effects
+        createStarEffect();
+        playSound('correct');
+        // Bonus for streak
+        if (currentTeam.streak === 3) {
+          setTimeout(() => {
+            currentTeam.points += 2;
+            currentTeam.streak = 0;
+            createConfetti();
+            playSound('bonus');
+            alert(`🎉 ${currentTeam.name} earned a 3-streak bonus! +2 extra points!`);
+            updateTeamDisplays();
+          }, 800);
+        }
+      } else {
+        feedback.style.background = 'rgba(244, 67, 54, 0.2)';
+        currentTeam.streak = 0;
+        playSound('wrong');
+      }
+      updateTeamDisplays();
+      document.getElementById('penalizeBtn').disabled = true;
+      // Auto-advance after delay
+      setTimeout(() => {
+        if (gameState.questionsAsked < gameState.totalFoods) {
+          nextFood();
+        } else {
+          showWinScreen();
+        }
+      }, 3000);
+    }
+    function createStarEffect() {
+      const gameCard = document.getElementById('gameCard');
+      for (let i = 0; i < 8; i++) {
+        setTimeout(() => {
+          const star = document.createElement('div');
+          star.className = 'fly-star';
+          star.textContent = '⭐';
+          star.style.left = Math.random() * 100 + '%';
+          star.style.top = Math.random() * 100 + '%';
+          gameCard.style.position = 'relative';
+          gameCard.appendChild(star);
+          setTimeout(() => star.remove(), 1200);
+        }, i * 100);
+      }
+    }
+    function createConfetti() {
+      for (let i = 0; i < 30; i++) {
+        setTimeout(() => {
+          const confetti = document.createElement('div');
+          confetti.className = 'confetti';
+          confetti.style.left = Math.random() * 100 + '%';
+          confetti.style.backgroundColor = ['#FFD700', '#FF6B6B', '#4ECDC4', '#45B7D1'][Math.floor(Math.random() * 4)];
+          document.body.appendChild(confetti);
+          setTimeout(() => confetti.remove(), 3000);
+        }, i * 50);
+      }
+    }
+    function penalizeTeam() {
+      const currentTeam = gameState.teams[gameState.currentTeam];
+      currentTeam.points = Math.max(0, currentTeam.points - 1);
+      updateTeamDisplays();
+      playSound('wrong');
+      alert(`❌ ${currentTeam.name} penalized -1 point for rule violation!`);
+    }
+    function showWinScreen() {
+      const teams = Object.keys(gameState.teams).map(key => ({
+        id: key,
+        ...gameState.teams[key]
+      })).sort((a, b) => b.points - a.points);
+      const winner = teams[0];
+      const winScreen = document.getElementById('winScreen');
+      const winTitle = document.getElementById('winTitle');
+      const winMessage = document.getElementById('winMessage');
+      if (winner.points > teams[1].points) {
+        winTitle.textContent = `🏆 ${winner.name} Wins!`;
+        winMessage.textContent = `Congratulations! Final score: ${winner.points} points!`;
+      } else {
+        winTitle.textContent = `🤝 It's a Tie!`;
+        winMessage.textContent = `Great job both teams! Final score: ${winner.points} - ${teams[1].points}`;
+      }
+      winScreen.style.display = 'flex';
+      playSound('win');
+      createConfetti();
+    }
+    function hideWinScreen() {
+      document.getElementById('winScreen').style.display = 'none';
+      showSection('leaderboard');
+    }
+    function updateLeaderboard() {
+      const content = document.getElementById('leaderboardContent');
+      const teams = Object.keys(gameState.teams).map(key => ({
+        id: key,
+        ...gameState.teams[key]
+      })).sort((a, b) => b.points - a.points);
+      content.innerHTML = '';
+      teams.forEach((team, index) => {
+        const item = document.createElement('div');
+        item.className = 'leaderboard-item';
+        item.style.animationDelay = `${index * 0.1}s`;
+        const medals = ['🥇', '🥈', '🥉'];
+        const medal = medals[index] || '🏅';
+        item.innerHTML = `
+          <div class="rank">${medal}</div>
+          ${team.avatar ? `<img src="${team.avatar}" style="width: 60px; height: 60px; border-radius: 50%; margin-right: 20px; border: 3px solid #ddd;">` : ''}
+          <div class="team-info">
+            <h3>${team.name}</h3>
+            <div class="team-stats">
+              <div class="stat">⭐ ${team.points} points</div>
+              <div class="stat">🔥 Current streak: ${team.streak}</div>
+              <div class="stat">📊 Questions: ${gameState.questionsAsked}/${gameState.totalFoods}</div>
+            </div>
+          </div>
+        `;
+        content.appendChild(item);
+      });
+    }
+    // Initialize game
+    window.addEventListener('load', function () {
+      updateTeamDisplays();
+      updateLeaderboard();
+    });
+  </script>
+</body>
+
+</html>
